@@ -7,9 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
     :root {
-        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --primary-gradient: linear-gradient(135deg, #e54e4eff 0%, #e06060ff 100%);
+        --secondary-gradient: linear-gradient(135deg, #fb9793ff 0%, #f5576c 100%);
+        --success-gradient: linear-gradient(135deg, #4facfe 0%, #15056bff 100%);
         --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
         --info-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
         --glass-bg: rgba(255, 255, 255, 0.95);
@@ -23,7 +23,7 @@
     }
 
     .page-container {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #a8edea 100%);
+        background: linear-gradient(135deg, #f6f8ffff 0%, #ada8b2ff 50%, #a8edea 100%);
         min-height: 100vh;
         padding: 20px;
         position: relative;
@@ -69,7 +69,7 @@
         margin-bottom: 25px;
         box-shadow: var(--shadow-soft);
         border: 1px solid rgba(255, 255, 255, 0.6);
-        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        transition: all 0.3s ease;
         position: relative;
         overflow: hidden;
         height: 100%;
@@ -83,17 +83,10 @@
         right: 0;
         height: 4px;
         background: var(--primary-gradient);
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform 0.4s ease;
-    }
-
-    .session-card:hover::before {
-        transform: scaleX(1);
     }
 
     .session-card:hover {
-        transform: translateY(-12px) scale(1.02);
+        transform: translateY(-5px);
         box-shadow: var(--shadow-medium);
     }
 
@@ -113,7 +106,7 @@
     }
 
     .session-card:hover .session-icon {
-        transform: scale(1.1) rotate(5deg);
+        transform: scale(1.05);
     }
 
     .badge-modern {
@@ -145,7 +138,7 @@
         border-radius: 16px;
         padding: 14px 28px;
         font-weight: 600;
-        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        transition: all 0.3s ease;
         border: none;
         position: relative;
         overflow: hidden;
@@ -179,8 +172,8 @@
     }
 
     .btn-primary-modern:hover {
-        transform: translateY(-4px) scale(1.05);
-        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.5);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(102, 126, 234, 0.5);
         color: white;
     }
 
@@ -191,8 +184,8 @@
     }
 
     .btn-secondary-modern:hover {
-        transform: translateY(-4px) scale(1.05);
-        box-shadow: 0 15px 35px rgba(142, 158, 171, 0.4);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(142, 158, 171, 0.4);
         color: #2d3748;
     }
 
@@ -224,8 +217,8 @@
     }
 
     .stats-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
     }
 
     .stats-number {
@@ -239,21 +232,6 @@
         font-size: 0.95rem;
         opacity: 0.9;
         font-weight: 500;
-    }
-
-    .fade-in {
-        animation: fadeInUp 0.8s ease-out;
-    }
-
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(40px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
     }
 
     .session-info {
@@ -318,23 +296,18 @@
         box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
     }
 
-    .floating-element {
-        animation: float 6s ease-in-out infinite;
+    /* NOUVELLES CLASSES POUR L'ESPACEMENT */
+    .action-section {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
     }
 
-    @keyframes float {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-20px); }
-    }
-
-    .pulse-animation {
-        animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.05); }
-        100% { transform: scale(1); }
+    .btn-marquer-absences {
+        margin-top: 15px;
+        margin-bottom: 10px;
+        width: 100%;
+        justify-content: center;
     }
 
     /* Responsive adjustments */
@@ -357,19 +330,23 @@
         .content-section, .header-section {
             padding: 25px;
         }
+
+        .btn-marquer-absences {
+            width: 100%;
+        }
     }
 </style>
 {% endblock %}
 
 {% block body %}
 <div class="page-container">
-    <div class="glass-card floating-element">
+    <div class="glass-card">
         <!-- Header -->
         <div class="header-section">
             <div class="row align-items-center">
                 <div class="col-md-8">
                     <h1 class="header-title mb-3">
-                        <i class="fas fa-clipboard-check me-3"></i>
+                        <i class="fas fa-clipboard-check me-3"></i><br><br>
                         Marquage des Absences
                     </h1>
                     <p class="header-subtitle">Sélectionnez une session pour marquer les présences et absences des étudiants</p>
@@ -386,9 +363,9 @@
         <!-- Content -->
         <div class="content-section">
             <!-- Statistics -->
-            <div class="row mb-5 fade-in">
+            <div class="row mb-5">
                 <div class="col-md-3 mb-4">
-                    <div class="stats-card pulse-animation">
+                    <div class="stats-card">
                         <div class="stats-number">{{ sessions|length }}</div>
                         <div class="stats-label">Sessions Disponibles</div>
                     </div>
@@ -411,7 +388,7 @@
                 {% if sessions|length > 0 %}
                     <div class="row">
                         {% for session in sessions %}
-                        <div class="col-lg-6 col-xl-4 mb-4 fade-in" style="animation-delay: {{ loop.index * 0.1 }}s">
+                        <div class="col-lg-6 col-xl-4 mb-4">
                             <div class="session-card">
                                 <div class="session-content">
                                     <div class="session-icon">
@@ -445,9 +422,11 @@
                                             {{ session.sujet }}
                                         </p>
                                         {% endif %}
-                                        <div class="mt-4">
+                                        
+                                        <!-- SECTION ACTION AVEC ESPACEMENT AMÉLIORÉ -->
+                                        <div class="action-section">
                                             <a href="{{ path('app_marquage_absences_session', {'id': session.id}) }}" 
-                                               class="btn btn-primary-modern btn-modern">
+                                               class="btn btn-primary-modern btn-modern btn-marquer-absences">
                                                 <i class="fas fa-clipboard-list me-2"></i>
                                                 Marquer les absences
                                             </a>
@@ -459,7 +438,7 @@
                         {% endfor %}
                     </div>
                 {% else %}
-                    <div class="empty-state fade-in">
+                    <div class="empty-state">
                         <i class="fas fa-calendar-times"></i>
                         <h3 class="mb-3 fw-bold">Aucune session disponible</h3>
                         <p class="mb-4 fs-5">Aucune session de cours n'est disponible pour le marquage des absences actuellement.</p>
@@ -480,4 +459,3 @@
     </div>
 </div>
 {% endblock %}
-
