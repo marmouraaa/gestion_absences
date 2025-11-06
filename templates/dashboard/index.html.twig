@@ -33,6 +33,7 @@
         margin-bottom: 30px;
     }
     
+
     .stat-card {
         background: rgba(255, 255, 255, 0.95);
         border-radius: 15px;
@@ -56,13 +57,19 @@
     .stat-number {
         font-size: 2rem;
         font-weight: 800;
-        color: #1e293b;
+        color: #146e9eff;
         margin: 5px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-align: center;
+        line-height: 1;
     }
     
     .stat-label {
         font-size: 0.9rem;
-        color: #64748b;
+        color: #002252b2;
         text-transform: uppercase;
         letter-spacing: 1px;
         font-weight: 600;
@@ -82,7 +89,7 @@
         padding: 20px;
         text-align: center;
         text-decoration: none;
-        color: #334155;
+        color: #012353ff;
         transition: all 0.3s ease;
         border: 2px solid transparent;
         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
@@ -106,6 +113,7 @@
     .action-text {
         font-weight: 600;
         font-size: 0.9rem;
+        color: #0041aaff; 
     }
     
     /* Header */
@@ -116,6 +124,13 @@
         margin-bottom: 30px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         border: 1px solid rgba(255, 255, 255, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        color: #0041aaff; 
     }
     
     /* Graphiques */
@@ -150,7 +165,7 @@
     .chart-title {
         font-size: 1.2rem;
         font-weight: 700;
-        color: #1e293b;
+        color: #0041aaff;
         margin: 0;
     }
     
@@ -205,7 +220,6 @@
 {% endblock %}
 
 {% block body %}
-<div class="dashboard-container">
     <!-- Header -->
     <div class="welcome-header fade-in">
         <div class="row align-items-center">
@@ -221,6 +235,64 @@
             </div>
         </div>
     </div>
+<div class="dashboard-container">
+        <!-- Statistiques Visuelles -->
+    <div class="fade-in" style="animation-delay: 0.3s">
+        <h3 class="text-white mb-3">📈 Statistiques des Absences</h3>
+        <div class="charts-grid">
+            <!-- Graphique 1 : Absences par classe -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title">📊 Absences par Classe</h4>
+                    <i class="fas fa-chart-bar text-primary"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="absencesParClasseChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Graphique 2 : Répartition des statuts -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title">🎯 Répartition des Statuts</h4>
+                    <i class="fas fa-chart-pie text-success"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="repartitionStatutsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Graphique 3 : Évolution mensuelle -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title">📅 Évolution Mensuelle</h4>
+                    <i class="fas fa-chart-line text-warning"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="evolutionMensuelleChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Graphique 4 : Top étudiants absents -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title">⚠️ Top Étudiants Absents</h4>
+                    <i class="fas fa-exclamation-triangle text-danger"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="topEtudiantsAbsentsChart"></canvas>
+                </div>
+            </div>
+            <div class="stat-card">
+            <div class="stat-icon"></div>
+                <h4 class="chart-title">❌ Nombre des Étudiants Absents Totale ❌</h4>
+                <br><br><br><br>
+                <div class="stat-number">{{ absences_count ?? 0 }}</div>
+                <div class="stat-label">Absences</div>
+            </div>
+        </div>
+    </div>
+
 
     <!-- Statistiques Horizontales -->
     <div class="fade-in" style="animation-delay: 0.1s">
@@ -277,61 +349,6 @@
                 <span class="action-icon">📝</span>
                 <div class="action-text">Marquer Absences</div>
             </a>
-        </div>
-    </div>
-
-    <!-- Statistiques Visuelles -->
-    <div class="fade-in" style="animation-delay: 0.3s">
-        <h3 class="text-white mb-3">📈 Statistiques des Absences</h3>
-        <div class="charts-grid">
-            <!-- Graphique 1 : Absences par classe -->
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h4 class="chart-title">📊 Absences par Classe</h4>
-                    <i class="fas fa-chart-bar text-primary"></i>
-                </div>
-                <div class="chart-container">
-                    <canvas id="absencesParClasseChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Graphique 2 : Répartition des statuts -->
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h4 class="chart-title">🎯 Répartition des Statuts</h4>
-                    <i class="fas fa-chart-pie text-success"></i>
-                </div>
-                <div class="chart-container">
-                    <canvas id="repartitionStatutsChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Graphique 3 : Évolution mensuelle -->
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h4 class="chart-title">📅 Évolution Mensuelle</h4>
-                    <i class="fas fa-chart-line text-warning"></i>
-                </div>
-                <div class="chart-container">
-                    <canvas id="evolutionMensuelleChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Graphique 4 : Top étudiants absents -->
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h4 class="chart-title">⚠️ Top Étudiants Absents</h4>
-                    <i class="fas fa-exclamation-triangle text-danger"></i>
-                </div>
-                <div class="chart-container">
-                    <canvas id="topEtudiantsAbsentsChart"></canvas>
-                </div>
-            </div>
-            <div class="stat-card">
-            <div class="stat-icon">❌</div>
-                <div class="stat-number">{{ absences_count ?? 0 }}</div>
-                <div class="stat-label">Absences</div>
-            </div>
         </div>
     </div>
 
