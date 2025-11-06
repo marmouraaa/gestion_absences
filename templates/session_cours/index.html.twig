@@ -1,0 +1,441 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Sessions - Smart Attendance{% endblock %}
+
+{% block stylesheets %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+    .page-container {
+        background: linear-gradient(135deg, #a5b4fc 0%, #93c5fd 50%, #bfdbfe 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .header-section {
+        padding: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .content-section {
+        padding: 30px;
+    }
+    
+    .session-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .session-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    }
+    
+    .session-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+    
+    .session-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        margin-right: 20px;
+    }
+    
+    .cours-badge {
+        background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        color: white;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+    
+    .date-badge {
+        background: linear-gradient(135deg, #10b981, #34d399);
+        color: white;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+    
+    .time-badge {
+        background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+        color: white;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+    }
+    
+    .btn-modern {
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-modern:hover::before {
+        left: 100%;
+    }
+    
+    .btn-modern-primary {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: white;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+    }
+    
+    .btn-modern-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(245, 158, 11, 0.6);
+        color: white;
+    }
+    
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 15px;
+    }
+    
+    .action-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        border: none;
+        color: white;
+        text-decoration: none;
+        flex-shrink: 0;
+    }
+    
+    .action-btn:hover {
+        transform: scale(1.1);
+        text-decoration: none;
+        color: white;
+    }
+    
+    .btn-view { 
+        background: linear-gradient(135deg, #06b6d4, #22d3ee);
+        box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+    }
+    .btn-edit { 
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+    .btn-delete { 
+        background: linear-gradient(135deg, #ef4444, #f87171);
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6b7280;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    .search-box {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 15px;
+        padding: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+    }
+    
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+    
+    .stats-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .fade-in {
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .session-info {
+        flex: 1;
+    }
+
+    .session-content {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+    }
+    
+    .sujet-text {
+        color: #6b7280;
+        font-style: italic;
+        margin-top: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-container">
+    <div class="glass-card">
+        <!-- Header -->
+        <div class="header-section">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="display-6 fw-bold text-primary mb-2">
+                        <i class="fas fa-calendar-alt me-3"></i>
+                        Gestion des Sessions
+                    </h1>
+                    <p class="text-muted mb-0">Gérez les sessions de cours de votre établissement</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <a href="{{ path('app_session_cours_new') }}" class="btn btn-modern btn-modern-primary">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Nouvelle Session
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content-section">
+            <!-- Statistics -->
+            <div class="row mb-4 fade-in">
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-number">{{ session_cours|length }}</div>
+                        <div class="stats-label">Sessions Total</div>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="search-box">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-0">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" id="searchInput" class="form-control border-0 bg-transparent" 
+                                   placeholder="Rechercher une session par cours, sujet ou date...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sessions Grid -->
+            <div id="sessionsContainer">
+                {% if session_cours|length > 0 %}
+                    <div class="row">
+                        {% for session_cour in session_cours %}
+                        <div class="col-lg-6 col-xl-4 mb-4 fade-in" style="animation-delay: {{ loop.index * 0.1 }}s">
+                            <div class="session-card" data-search="{{ session_cour.cours.intitule|lower }} {{ session_cour.sujet|lower }} {{ session_cour.dateSession|date('d/m/Y') }}">
+                                <div class="session-content">
+                                    <div class="session-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="session-info">
+                                        <h5 class="fw-bold mb-2 text-dark">
+                                            {{ session_cour.cours.intitule }}
+                                        </h5>
+                                        <p class="text-muted mb-2">
+                                            <i class="fas fa-chalkboard-teacher me-2"></i>
+                                            {{ session_cour.cours.enseignant.prenom }} {{ session_cour.cours.enseignant.nom }}
+                                        </p>
+                                        <div class="d-flex gap-2 mb-2 flex-wrap">
+                                            <span class="date-badge">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ session_cour.dateSession|date('d/m/Y') }}
+                                            </span>
+                                            <span class="time-badge">
+                                                <i class="fas fa-clock me-1"></i>
+                                                {{ session_cour.heureDebut|date('H:i') }} - {{ session_cour.heureFin|date('H:i') }}
+                                            </span>
+                                        </div>
+                                        {% if session_cour.sujet %}
+                                        <p class="sujet-text">
+                                            <i class="fas fa-file-alt me-1"></i>
+                                            {{ session_cour.sujet }}
+                                        </p>
+                                        {% endif %}
+                                        <!-- Boutons alignés horizontalement -->
+                                        <div class="action-buttons">
+                                            <a href="{{ path('app_session_cours_show', {'id': session_cour.id}) }}" 
+                                               class="action-btn btn-view" title="Voir détails">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ path('app_session_cours_edit', {'id': session_cour.id}) }}" 
+                                               class="action-btn btn-edit" title="Modifier">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form method="post" action="{{ path('app_session_cours_delete', {'id': session_cour.id}) }}" 
+                                                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette session ?');"
+                                                  class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ session_cour.id) }}">
+                                                <button type="submit" class="action-btn btn-delete" title="Supprimer">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state fade-in">
+                        <i class="fas fa-calendar-times"></i>
+                        <h3 class="mb-3">Aucune session enregistrée</h3>
+                        <p class="mb-4">Commencez par créer la première session de cours.</p>
+                        <a href="{{ path('app_session_cours_new') }}" class="btn btn-modern btn-modern-primary">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            Créer la première session
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const sessionCards = document.querySelectorAll('.session-card');
+        
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            sessionCards.forEach(card => {
+                const searchData = card.getAttribute('data-search');
+                if (searchData.includes(searchTerm)) {
+                    card.parentElement.style.display = 'block';
+                    // Add highlight animation
+                    card.style.animation = 'pulse 0.5s ease';
+                    setTimeout(() => card.style.animation = '', 500);
+                } else {
+                    card.parentElement.style.display = 'none';
+                }
+            });
+        });
+
+        // Add hover effects
+        sessionCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.fade-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease-out';
+            observer.observe(el);
+        });
+    });
+
+    // CSS for pulse animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

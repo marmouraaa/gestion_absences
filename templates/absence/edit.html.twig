@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title_page %}✏️ Modifier l'Absence #{{ absence.id }}{% endblock %}
+
+{% block body %}
+
+<div class="container-fluid"> <div class="row justify-content-center"> <div class="col-lg-8"> <!-- Header --> <div class="page-header mb-4"> <div class="row align-items-center"> <div class="col-md-8"> <h1 class="display-5 fw-bold text-primary mb-2"> <i class="fas fa-edit me-2"></i>Modifier l'Absence </h1> <div class="session-id-badge bg-primary text-white px-3 py-2 rounded-pill d-inline-block shadow-sm"> <i class="fas fa-hashtag me-1"></i>ID: #{{ absence.id }} </div> </div> <div class="col-md-4 text-end"> <a href="{{ path('app_absence_index') }}" class="btn btn-outline-secondary me-2 btn-hover"> <i class="fas fa-arrow-left me-2"></i>Retour </a> <a href="{{ path('app_absence_show', {'id': absence.id}) }}" class="btn btn-info btn-hover"> <i class="fas fa-eye me-2"></i>Voir </a> </div> </div> </div>
+text
+        <!-- Formulaire -->
+        <div class="card card-custom shadow-lg border-0">
+            <div class="card-header card-header-custom bg-gradient-primary text-white py-3">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="fas fa-pencil-alt me-2"></i>Modification de l'Absence
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                {{ form_start(form) }}
+                
+                <div class="row">
+                    <!-- Étudiant -->
+                    <div class="col-md-6 mb-4">
+                        {{ form_label(form.etudiant, 'Étudiant *', {'label_attr': {'class': 'form-label fw-bold text-dark mb-2'}}) }}
+                        {{ form_widget(form.etudiant, {'attr': {'class': 'form-control form-control-custom'}}) }}
+                        <div class="form-text text-muted mt-1">
+                            <i class="fas fa-user-graduate me-1"></i>Sélectionnez l'étudiant concerné
+                        </div>
+                    </div>
+
+                    <!-- Session -->
+                    <div class="col-md-6 mb-4">
+                        {{ form_label(form.sessionCours, 'Session de cours *', {'label_attr': {'class': 'form-label fw-bold text-dark mb-2'}}) }}
+                        {{ form_widget(form.sessionCours, {'attr': {'class': 'form-control form-control-custom'}}) }}
+                        <div class="form-text text-muted mt-1">
+                            <i class="fas fa-calendar-alt me-1"></i>Sélectionnez la session concernée
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Date Saisie -->
+                    <div class="col-md-6 mb-4">
+                        {{ form_label(form.dateSaisie, 'Date de saisie *', {'label_attr': {'class': 'form-label fw-bold text-dark mb-2'}}) }}
+                        {{ form_widget(form.dateSaisie, {'attr': {'class': 'form-control form-control-custom'}}) }}
+                    </div>
+
+                    <!-- Statut -->
+                    <div class="col-md-6 mb-4">
+                        {{ form_label(form.statut, 'Statut *', {'label_attr': {'class': 'form-label fw-bold text-dark mb-2'}}) }}
+                        {{ form_widget(form.statut, {'attr': {'class': 'form-control form-control-custom'}}) }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Justifiée -->
+                    <div class="col-md-6 mb-4">
+                        <div class="form-check form-switch custom-switch">
+                            {{ form_widget(form.justifiee, {'attr': {'class': 'form-check-input custom-control-input', 'role': 'switch'}}) }}
+                            {{ form_label(form.justifiee, 'Absence justifiée', {'label_attr': {'class': 'form-check-label fw-bold text-dark'}}) }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motif -->
+                <div class="mb-4">
+                    {{ form_label(form.motif, 'Motif', {'label_attr': {'class': 'form-label fw-bold text-dark mb-2'}}) }}
+                    {{ form_widget(form.motif, {'attr': {'class': 'form-control form-control-custom', 'rows': 4, 'placeholder': 'Entrez le motif de l\'absence...'}}) }}
+                    <div class="form-text text-muted mt-1">
+                        <i class="fas fa-info-circle me-1"></i>Optionnel - décrivez la raison de l'absence
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4 pt-3 border-top">
+                    <a href="{{ path('app_absence_index') }}" class="btn btn-outline-secondary me-md-2 btn-hover">
+                        <i class="fas fa-times me-2"></i>Annuler
+                    </a>
+                    <button type="submit" class="btn btn-primary-custom btn-hover">
+                        <i class="fas fa-save me-2"></i>Enregistrer les modifications
+                    </button>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+</div><style> :root { --primary-color: #4361ee; --primary-hover: #3a56d4; --secondary-color: #6c757d; --success-color: #2ecc71; --border-radius: 12px; --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); } .card-custom { border-radius: var(--border-radius); border: none; overflow: hidden; transition: var(--transition); } .card-custom:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg) !important; } .card-header-custom { border-bottom: 2px solid rgba(255, 255, 255, 0.2); background: linear-gradient(135deg, var(--primary-color), #4895ef) !important; } .bg-gradient-primary { background: linear-gradient(135deg, var(--primary-color), #4895ef) !important; } .form-control-custom { border-radius: 10px; border: 2px solid #e9ecef; padding: 14px 16px; font-size: 0.95rem; transition: var(--transition); background-color: #fafbfc; } .form-control-custom:focus { border-color: var(--primary-color); box-shadow: 0 0 0 0.3rem rgba(67, 97, 238, 0.15); background-color: #ffffff; transform: translateY(-1px); } .form-label { font-size: 0.9rem; letter-spacing: 0.3px; } .custom-switch { padding-left: 3.5rem; padding-top: 0.5rem; } .custom-switch .form-check-input { width: 3rem; height: 1.5rem; margin-left: -3.5rem; } .form-check-input:checked { background-color: var(--primary-color); border-color: var(--primary-color); box-shadow: 0 0 10px rgba(67, 97, 238, 0.3); } .form-check-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25); } .btn-hover { transition: var(--transition); border-radius: 8px; font-weight: 500; padding: 10px 20px; } .btn-hover:hover { transform: translateY(-2px); box-shadow: var(--shadow); } .btn-primary-custom { background: linear-gradient(135deg, var(--primary-color), #4895ef); border: none; color: white; font-weight: 500; border-radius: 8px; padding: 10px 24px; } .btn-primary-custom:hover { background: linear-gradient(135deg, var(--primary-hover), #3d82e0); transform: translateY(-2px); box-shadow: var(--shadow); } .btn-outline-secondary { border: 2px solid var(--secondary-color); color: var(--secondary-color); font-weight: 500; } .btn-outline-secondary:hover { background-color: var(--secondary-color); border-color: var(--secondary-color); color: white; } .session-id-badge { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.5px; box-shadow: var(--shadow); } .page-header { padding-bottom: 1rem; border-bottom: 1px solid #e9ecef; } .form-text { font-size: 0.8rem; opacity: 0.8; } /* Animation pour les champs du formulaire */ .form-group { position: relative; } .form-control-custom:not(:placeholder-shown) { background-color: #f8f9fa; } /* Style pour les selects */ .form-control-custom select { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e"); background-position: right 0.5rem center; background-repeat: no-repeat; background-size: 1.5em 1.5em; padding-right: 2.5rem; -webkit-appearance: none; -moz-appearance: none; appearance: none; } /* Responsive */ @media (max-width: 768px) { .container-fluid { padding: 0 15px; } .card-body { padding: 1.5rem !important; } .btn-hover { width: 100%; margin-bottom: 10px; } .d-md-flex .btn { width: 48%; } } </style>
+{% endblock %}

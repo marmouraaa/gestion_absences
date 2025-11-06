@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title_page %}👁️ Détails de l'Absence #{{ absence.id }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="page-header">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-5 fw-bold text-primary mb-2">
+                            <i class="fas fa-user-clock me-2"></i>Détails de l'Absence
+                        </h1>
+                        <div class="session-id-badge bg-primary text-white px-3 py-2 rounded-pill d-inline-block">
+                            ID: #{{ absence.id }}
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="{{ path('app_absence_index') }}" class="btn btn-outline-secondary me-2">
+                            <i class="fas fa-arrow-left me-2"></i>Retour
+                        </a>
+                        <a href="{{ path('app_absence_edit', {'id': absence.id}) }}" class="btn btn-primary-custom">
+                            <i class="fas fa-edit me-2"></i>Modifier
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte Principale -->
+            <div class="card card-custom">
+                <div class="card-header card-header-custom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Informations de l'Absence
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Informations Étudiant -->
+                        <div class="col-md-6 mb-4">
+                            <h6 class="text-primary mb-3">
+                                <i class="fas fa-user-graduate me-2"></i>Informations de l'Étudiant
+                            </h6>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar-lg bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3">
+                                    {{ absence.etudiant.prenom|first|upper }}{{ absence.etudiant.nom|first|upper }}
+                                </div>
+                                <div>
+                                    <h5 class="mb-1">{{ absence.etudiant.prenom }} {{ absence.etudiant.nom }}</h5>
+                                    <p class="text-muted mb-0">
+                                        <i class="fas fa-school me-1"></i>
+                                        {{ absence.etudiant.classe.nom }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="ps-4">
+                                <p class="mb-0">
+                                    <strong>Matricule:</strong> 
+                                    {{ absence.etudiant.matricule }}
+                                <p class="mb-0">
+                                    <strong>Email:</strong> 
+                                    {{ absence.etudiant.email ?? 'Non renseigné' }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Informations Session -->
+                        <div class="col-md-6 mb-4">
+                            <h6 class="text-primary mb-3">
+                                <i class="fas fa-calendar-alt me-2"></i>Informations de la Session
+                            </h6>
+                            <div class="mb-3">
+                                <strong>Cours:</strong>
+                                <div class="fw-bold text-dark">{{ absence.sessionCours.cours.intitule}}</div>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Enseignant:</strong>
+                                <div class="text-dark">
+                                    {{ absence.sessionCours.cours.enseignant.prenom }} 
+                                    {{ absence.sessionCours.cours.enseignant.nom }}
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Horaires:</strong>
+                                <div class="text-dark">
+                                    {{ absence.sessionCours.heureDebut|date('d/m/Y H:i') }} - 
+                                    {{ absence.sessionCours.heureFin|date('H:i') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Détails Absence -->
+                    <div class="row">
+                        <div class="col-md-6">
+
+{% endblock %}

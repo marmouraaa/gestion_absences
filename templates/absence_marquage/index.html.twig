@@ -1,0 +1,483 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Marquage des Absences - Smart Attendance{% endblock %}
+
+{% block stylesheets %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        --info-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        --glass-bg: rgba(255, 255, 255, 0.95);
+        --glass-border: rgba(255, 255, 255, 0.2);
+        --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.08);
+        --shadow-medium: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .page-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #a8edea 100%);
+        min-height: 100vh;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    .page-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+        opacity: 0.3;
+    }
+
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(40px);
+        border-radius: 24px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid var(--glass-border);
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-section {
+        padding: 40px 40px 30px 40px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+        border-radius: 24px 24px 0 0;
+    }
+
+    .content-section {
+        padding: 40px;
+    }
+
+    .session-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .session-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--primary-gradient);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .session-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .session-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: var(--shadow-medium);
+    }
+
+    .session-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        background: var(--primary-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+        margin-right: 25px;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .session-card:hover .session-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .badge-modern {
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+    }
+
+    .classe-badge {
+        background: var(--secondary-gradient);
+        color: white;
+    }
+
+    .date-badge {
+        background: var(--success-gradient);
+        color: white;
+    }
+
+    .time-badge {
+        background: var(--warning-gradient);
+        color: white;
+    }
+
+    .btn-modern {
+        border-radius: 16px;
+        padding: 14px 28px;
+        font-weight: 600;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: none;
+        position: relative;
+        overflow: hidden;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        transition: left 0.6s;
+    }
+
+    .btn-modern:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary-modern {
+        background: var(--primary-gradient);
+        color: white;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary-modern:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.5);
+        color: white;
+    }
+
+    .btn-secondary-modern {
+        background: linear-gradient(135deg, #8e9eab 0%, #eef2f3 100%);
+        color: #2d3748;
+        box-shadow: 0 8px 25px rgba(142, 158, 171, 0.3);
+    }
+
+    .btn-secondary-modern:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(142, 158, 171, 0.4);
+        color: #2d3748;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 40px;
+        color: #6b7280;
+    }
+
+    .empty-state i {
+        font-size: 5rem;
+        margin-bottom: 25px;
+        opacity: 0.3;
+        background: var(--info-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stats-card {
+        background: var(--primary-gradient);
+        color: white;
+        border-radius: 20px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(102, 126, 234, 0.3);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+    }
+
+    .stats-number {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .stats-label {
+        font-size: 0.95rem;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+
+    .fade-in {
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .session-info {
+        flex: 1;
+    }
+
+    .session-content {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+    }
+    
+    .sujet-text {
+        color: #6b7280;
+        font-style: italic;
+        margin-top: 12px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        padding: 12px;
+        background: rgba(248, 250, 252, 0.8);
+        border-radius: 12px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .enseignant-text {
+        color: #4b5563;
+        font-weight: 600;
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+    }
+
+    .card-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 15px;
+        line-height: 1.3;
+    }
+
+    .header-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .header-subtitle {
+        font-size: 1.1rem;
+        color: #6b7280;
+        font-weight: 400;
+    }
+
+    .info-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    .floating-element {
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .pulse-animation {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .session-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .session-icon {
+            margin-right: 0;
+            margin-bottom: 20px;
+            align-self: center;
+        }
+        
+        .header-title {
+            font-size: 2rem;
+        }
+        
+        .content-section, .header-section {
+            padding: 25px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-container">
+    <div class="glass-card floating-element">
+        <!-- Header -->
+        <div class="header-section">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="header-title mb-3">
+                        <i class="fas fa-clipboard-check me-3"></i>
+                        Marquage des Absences
+                    </h1>
+                    <p class="header-subtitle">Sélectionnez une session pour marquer les présences et absences des étudiants</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <a href="{{ path('app_dashboard') }}" class="btn btn-secondary-modern btn-modern mt-3 mt-md-0">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour au Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content-section">
+            <!-- Statistics -->
+            <div class="row mb-5 fade-in">
+                <div class="col-md-3 mb-4">
+                    <div class="stats-card pulse-animation">
+                        <div class="stats-number">{{ sessions|length }}</div>
+                        <div class="stats-label">Sessions Disponibles</div>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="info-card">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle text-primary me-4 fs-2" style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                            <div>
+                                <h5 class="mb-2 fw-bold text-dark">Comment marquer les absences ?</h5>
+                                <p class="mb-0 text-muted">Sélectionnez une session de cours pour accéder à la liste des étudiants et marquer leurs présences/absences en temps réel.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sessions Grid -->
+            <div id="sessionsContainer">
+                {% if sessions|length > 0 %}
+                    <div class="row">
+                        {% for session in sessions %}
+                        <div class="col-lg-6 col-xl-4 mb-4 fade-in" style="animation-delay: {{ loop.index * 0.1 }}s">
+                            <div class="session-card">
+                                <div class="session-content">
+                                    <div class="session-icon">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                    <div class="session-info">
+                                        <h5 class="card-title">
+                                            {{ session.cours.intitule }}
+                                        </h5>
+                                        <p class="enseignant-text">
+                                            <i class="fas fa-chalkboard-teacher me-2"></i>
+                                            {{ session.cours.enseignant.prenom }} {{ session.cours.enseignant.nom }}
+                                        </p>
+                                        <div class="d-flex gap-2 mb-3 flex-wrap">
+                                            <span class="badge-modern classe-badge">
+                                                <i class="fas fa-users me-1"></i>
+                                                {{ session.cours.classe.nom }}
+                                            </span>
+                                            <span class="badge-modern date-badge">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ session.dateSession|date('d/m/Y') }}
+                                            </span>
+                                            <span class="badge-modern time-badge">
+                                                <i class="fas fa-clock me-1"></i>
+                                                {{ session.heureDebut|date('H:i') }}-{{ session.heureFin|date('H:i') }}
+                                            </span>
+                                        </div>
+                                        {% if session.sujet %}
+                                        <p class="sujet-text">
+                                            <i class="fas fa-file-alt me-1"></i>
+                                            {{ session.sujet }}
+                                        </p>
+                                        {% endif %}
+                                        <div class="mt-4">
+                                            <a href="{{ path('app_marquage_absences_session', {'id': session.id}) }}" 
+                                               class="btn btn-primary-modern btn-modern">
+                                                <i class="fas fa-clipboard-list me-2"></i>
+                                                Marquer les absences
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state fade-in">
+                        <i class="fas fa-calendar-times"></i>
+                        <h3 class="mb-3 fw-bold">Aucune session disponible</h3>
+                        <p class="mb-4 fs-5">Aucune session de cours n'est disponible pour le marquage des absences actuellement.</p>
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <a href="{{ path('app_session_cours_new') }}" class="btn btn-primary-modern btn-modern">
+                                <i class="fas fa-plus-circle me-2"></i>
+                                Créer une session
+                            </a>
+                            <a href="{{ path('app_dashboard') }}" class="btn btn-secondary-modern btn-modern">
+                                <i class="fas fa-home me-2"></i>
+                                Retour au dashboard
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

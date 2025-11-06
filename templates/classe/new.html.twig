@@ -1,0 +1,239 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Classe - Smart Attendance{% endblock %}
+
+{% block stylesheets %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+    .page-container {
+        background: linear-gradient(135deg, #a5b4fc 0%, #93c5fd 50%, #bfdbfe 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .header-section {
+        padding: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .form-section {
+        padding: 40px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 10px;
+        font-size: 1rem;
+    }
+    
+    .form-control {
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        padding: 14px 16px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #fafafa;
+    }
+    
+    .form-control:focus {
+        border-color: #ec4899;
+        box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
+        background: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-modern {
+        border-radius: 12px;
+        padding: 14px 30px;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        border: none;
+        position: relative;
+        overflow: hidden;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-modern:hover::before {
+        left: 100%;
+    }
+    
+    .btn-primary-modern {
+        background: linear-gradient(135deg, #ec4899, #f472b6);
+        color: white;
+        box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
+    }
+    
+    .btn-primary-modern:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(236, 72, 153, 0.6);
+        color: white;
+    }
+    
+    .btn-secondary-modern {
+        background: linear-gradient(135deg, #6b7280, #9ca3af);
+        color: white;
+        box-shadow: 0 6px 20px rgba(107, 114, 128, 0.4);
+    }
+    
+    .btn-secondary-modern:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(107, 114, 128, 0.6);
+        color: white;
+    }
+    
+    .form-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+        z-index: 10;
+    }
+    
+    .input-with-icon {
+        position: relative;
+    }
+    
+    .input-with-icon .form-control {
+        padding-left: 50px;
+    }
+    
+    .fade-in {
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-container">
+    <div class="glass-card">
+        <!-- Header -->
+        <div class="header-section">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-6 fw-bold text-primary mb-2">
+                        <i class="fas fa-plus-circle me-3"></i>
+                        Nouvelle Classe
+                    </h1>
+                    <p class="text-muted mb-0">Créez une nouvelle classe pour votre établissement</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{{ path('app_classe_index') }}" class="btn btn-secondary-modern btn-modern">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="form-section fade-in">
+            <div class="form-card">
+                {{ form_start(form) }}
+                    <div class="form-group">
+                        {{ form_label(form.nom, 'Nom de la classe', {'label_attr': {'class': 'form-label'}}) }}
+                        <div class="input-with-icon">
+                            <i class="fas fa-school form-icon"></i>
+                            {{ form_widget(form.nom, {'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Ex: Licence 1 Informatique, Master Mathématiques...'
+                            }}) }}
+                        </div>
+                        <div class="form-text text-muted mt-2">
+                            <small>Le nom complet de la classe</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.filiere, 'Filière', {'label_attr': {'class': 'form-label'}}) }}
+                        <div class="input-with-icon">
+                            <i class="fas fa-graduation-cap form-icon"></i>
+                            {{ form_widget(form.filiere, {'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Ex: Informatique, Mathématiques, Physique...'
+                            }}) }}
+                        </div>
+                        <div class="form-text text-muted mt-2">
+                            <small>La filière ou domaine d\'étude</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.anneeScolaire, 'Année Scolaire', {'label_attr': {'class': 'form-label'}}) }}
+                        <div class="input-with-icon">
+                            <i class="fas fa-calendar form-icon"></i>
+                            {{ form_widget(form.anneeScolaire, {'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Ex: 2024-2025, 2023-2024...'
+                            }}) }}
+                        </div>
+                        <div class="form-text text-muted mt-2">
+                            <small>L\'année scolaire de la classe</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top">
+                        <a href="{{ path('app_classe_index') }}" class="btn btn-secondary-modern btn-modern">
+                            <i class="fas fa-times me-2"></i>
+                            Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary-modern btn-modern">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            Créer la classe
+                        </button>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,547 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard - Smart Attendance{% endblock %}
+
+{% block stylesheets %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css" rel="stylesheet">
+<style>
+    :root {
+        --primary: #3b82f6;
+        --secondary: #60a5fa;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --info: #06b6d4;
+    }
+    
+    body {
+        background: linear-gradient(135deg, #a5b4fc 0%, #93c5fd 50%, #bfdbfe 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .dashboard-container {
+        min-height: 100vh;
+        padding: 20px;
+    }
+    
+    /* Cartes de statistiques horizontales */
+    .stats-horizontal {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #1e293b;
+        margin: 5px 0;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+    
+    /* Actions rapides horizontales */
+    .actions-horizontal {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .action-card {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        text-decoration: none;
+        color: #334155;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .action-card:hover {
+        background: white;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        border-color: #3b82f6;
+        color: #334155;
+        text-decoration: none;
+    }
+    
+    .action-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .action-text {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    /* Header */
+    .welcome-header {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    /* Graphiques */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .chart-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .chart-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+    
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+    
+    /* Animations */
+    .fade-in {
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .stats-horizontal {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .actions-horizontal {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .chart-container {
+            height: 250px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .stats-horizontal,
+        .actions-horizontal {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="welcome-header fade-in">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold text-primary mb-2">🎓 Smart Attendance</h1>
+                <p class="lead text-muted mb-0">Système intelligent de gestion des présences académiques</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="text-muted">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    {{ "now"|date("d/m/Y") }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques Horizontales -->
+    <div class="fade-in" style="animation-delay: 0.1s">
+        <h3 class="text-white mb-3">📊 Aperçu Global</h3>
+        <div class="stats-horizontal">
+            <div class="stat-card">
+                <div class="stat-icon">👨‍🏫</div>
+                <div class="stat-number">{{ enseignants_count ?? 0 }}</div>
+                <div class="stat-label">Enseignants</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏫</div>
+                <div class="stat-number">{{ classes_count ?? 0 }}</div>
+                <div class="stat-label">Classes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👨‍🎓</div>
+                <div class="stat-number">{{ etudiants_count ?? 0 }}</div>
+                <div class="stat-label">Étudiants</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📚</div>
+                <div class="stat-number">{{ cours_count ?? 0 }}</div>
+                <div class="stat-label">Cours Actifs</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Rapides Horizontales -->
+    <div class="fade-in" style="animation-delay: 0.2s">
+        <h3 class="text-white mb-3">🚀 Actions Rapides</h3>
+        <div class="actions-horizontal">
+            <a href="{{ path('app_enseignant_new') }}" class="action-card">
+                <span class="action-icon">➕</span>
+                <div class="action-text">Nv. Enseignant</div>
+            </a>
+            <a href="{{ path('app_classe_new') }}" class="action-card">
+                <span class="action-icon">🏫</span>
+                <div class="action-text">Nv. Classe</div>
+            </a>
+            <a href="{{ path('app_etudiant_new') }}" class="action-card">
+                <span class="action-icon">👨‍🎓</span>
+                <div class="action-text">Nv. Étudiant</div>
+            </a>
+            <a href="{{ path('app_cours_new') }}" class="action-card">
+                <span class="action-icon">📚</span>
+                <div class="action-text">Nv. Cours</div>
+            </a>
+            <a href="{{ path('app_session_cours_new') }}" class="action-card">
+                <span class="action-icon">⏰</span>
+                <div class="action-text">Nv. Session</div>
+            </a>
+            <a href="{{ path('app_marquage_absences') }}" class="action-card">
+                <span class="action-icon">📝</span>
+                <div class="action-text">Marquer Absences</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistiques Visuelles -->
+    <div class="fade-in" style="animation-delay: 0.3s">
+        <h3 class="text-white mb-3">📈 Statistiques des Absences</h3>
+        <div class="charts-grid">
+            <!-- Graphique 1 : Absences par classe -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title">📊 Absences par Classe</h4>
+                    <i class="fas fa-chart-bar text-primary"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="absencesParClasseChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Graphique 2 : Répartition des statuts -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title">🎯 Répartition des Statuts</h4>
+                    <i class="fas fa-chart-pie text-success"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="repartitionStatutsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Graphique 3 : Évolution mensuelle -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title">📅 Évolution Mensuelle</h4>
+                    <i class="fas fa-chart-line text-warning"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="evolutionMensuelleChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Graphique 4 : Top étudiants absents -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title">⚠️ Top Étudiants Absents</h4>
+                    <i class="fas fa-exclamation-triangle text-danger"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="topEtudiantsAbsentsChart"></canvas>
+                </div>
+            </div>
+            <div class="stat-card">
+            <div class="stat-icon">❌</div>
+                <div class="stat-number">{{ absences_count ?? 0 }}</div>
+                <div class="stat-label">Absences</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Principale -->
+    <div class="fade-in" style="animation-delay: 0.4s">
+        <h3 class="text-white mb-3">🧭 Navigation</h3>
+        <div class="actions-horizontal">
+            <a href="{{ path('app_enseignant_index') }}" class="action-card">
+                <span class="action-icon">👨‍🏫</span>
+                <div class="action-text">Gérer Enseignants</div>
+            </a>
+            <a href="{{ path('app_classe_index') }}" class="action-card">
+                <span class="action-icon">🏫</span>
+                <div class="action-text">Gérer Classes</div>
+            </a>
+            <a href="{{ path('app_etudiant_index') }}" class="action-card">
+                <span class="action-icon">👨‍🎓</span>
+                <div class="action-text">Gérer Étudiants</div>
+            </a>
+            <a href="{{ path('app_cours_index') }}" class="action-card">
+                <span class="action-icon">📚</span>
+                <div class="action-text">Gérer Cours</div>
+            </a>
+            <a href="{{ path('app_session_cours_index') }}" class="action-card">
+                <span class="action-icon">⏰</span>
+                <div class="action-text">Gérer Sessions</div>
+            </a>
+            <a href="{{ path('app_absence_index') }}" class="action-card">
+                <span class="action-icon">✅</span>
+                <div class="action-text">Voir Absences</div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    // Animation au scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.fade-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease-out';
+            observer.observe(el);
+        });
+
+        // Initialiser les graphiques
+        initializeCharts();
+    });
+    
+    // Effet de hover sur les cartes
+    document.querySelectorAll('.stat-card, .action-card, .chart-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+
+
+// Initialisation des graphiques avec données réelles
+async function initializeCharts() {
+    try {
+        // Récupérer les données depuis l'API
+        const [absencesParClasse, repartitionStatuts, evolutionMensuelle, topEtudiants] = await Promise.all([
+            fetch('/api/statistics/absences-par-classe').then(r => r.json()),
+            fetch('/api/statistics/repartition-statuts').then(r => r.json()),
+            fetch('/api/statistics/evolution-mensuelle').then(r => r.json()),
+            fetch('/api/statistics/top-etudiants-absents').then(r => r.json())
+        ]);
+
+        // Graphique 1: Absences par classe
+        const ctx1 = document.getElementById('absencesParClasseChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(absencesParClasse),
+                datasets: [{
+                    label: 'Nombre d\'absences',
+                    data: Object.values(absencesParClasse),
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(139, 92, 246, 0.8)',
+                        'rgba(236, 72, 153, 0.8)',
+                        'rgba(6, 182, 212, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(59, 130, 246)',
+                        'rgb(16, 185, 129)',
+                        'rgb(245, 158, 11)',
+                        'rgb(139, 92, 246)',
+                        'rgb(236, 72, 153)',
+                        'rgb(6, 182, 212)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: 'Absences par classe' }
+                }
+            }
+        });
+
+        // Graphique 2: Répartition des statuts
+        const ctx2 = document.getElementById('repartitionStatutsChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(repartitionStatuts),
+                datasets: [{
+                    data: Object.values(repartitionStatuts),
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(239, 68, 68, 0.8)',
+                        'rgba(245, 158, 11, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(16, 185, 129)',
+                        'rgb(239, 68, 68)',
+                        'rgb(245, 158, 11)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Graphique 3: Évolution mensuelle
+        const ctx3 = document.getElementById('evolutionMensuelleChart').getContext('2d');
+        new Chart(ctx3, {
+            type: 'line',
+            data: {
+                labels: Object.keys(evolutionMensuelle),
+                datasets: [{
+                    label: 'Absences',
+                    data: Object.values(evolutionMensuelle),
+                    borderColor: 'rgb(245, 158, 11)',
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // Graphique 4: Top étudiants absents
+        const ctx4 = document.getElementById('topEtudiantsAbsentsChart').getContext('2d');
+        new Chart(ctx4, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(topEtudiants),
+                datasets: [{
+                    label: 'Jours d\'absence',
+                    data: Object.values(topEtudiants),
+                    backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                    borderColor: 'rgb(239, 68, 68)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+    } catch (error) {
+        console.error('Erreur lors du chargement des statistiques:', error);
+        
+        // Afficher un message d'erreur
+        document.querySelectorAll('.chart-container').forEach(container => {
+            container.innerHTML = '<div class="text-center text-muted p-4">Données non disponibles</div>';
+        });
+    }
+}
+</script>
+{% endblock %}

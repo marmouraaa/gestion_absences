@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}➕ Nouvelle Absence{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="page-header">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-5 fw-bold text-primary mb-2">
+                            <i class="fas fa-user-plus me-2"></i>Nouvelle Absence
+                        </h1>
+                        <p class="lead text-muted mb-0">
+                            Enregistrez une nouvelle absence pour un étudiant.
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="{{ path('app_absence_index') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulaire -->
+            <div class="card card-custom">
+                <div class="card-header card-header-custom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>Création d'une Absence
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form) }}
+                    
+                    <div class="row">
+                        <!-- Étudiant -->
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.etudiant, 'Étudiant *', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.etudiant, {'attr': {'class': 'form-control form-control-custom'}}) }}
+                            <div class="form-text">Sélectionnez l'étudiant concerné</div>
+                        </div>
+
+                        <!-- Session -->
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.sessionCours, 'Session de cours *', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.sessionCours, {'attr': {'class': 'form-control form-control-custom'}}) }}
+                            <div class="form-text">Sélectionnez la session concernée</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Date Saisie -->
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.dateSaisie, 'Date de saisie *', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.dateSaisie, {'attr': {'class': 'form-control form-control-custom'}}) }}
+                        </div>
+
+                        <!-- Statut -->
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.statut, 'Statut *', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.statut, {'attr': {'class': 'form-control form-control-custom'}}) }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Justifiée -->
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                {{ form_widget(form.justifiee, {'attr': {'class': 'form-check-input', 'role': 'switch'}}) }}
+                                {{ form_label(form.justifiee, 'Absence justifiée', {'label_attr': {'class': 'form-check-label fw-bold'}}) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Motif -->
+                    <div class="mb-3">
+                        {{ form_label(form.motif, 'Motif', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.motif, {'attr': {'class': 'form-control form-control-custom', 'rows': 4, 'placeholder': 'Entrez le motif de l\'absence...'}})}})
+                        <div class="form-text">Optionnel - décrivez la raison de l'absence</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ path('app_absence_index') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary-custom">
+                            <i class="fas fa-save me-2"></i>Créer l'absence
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-control-custom {
+    border-radius: 8px;
+    border: 1px solid #e1e5ee;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+}
+
+.form-control-custom:focus {
+    border-color: #4895ef;
+    box-shadow: 0 0 0 0.2rem rgba(72, 149, 239, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: #4361ee;
+    border-color: #4361ee;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set default date to today
+    const dateSaisieField = document.getElementById('{{ form.dateSaisie.vars.id }}');
+    if (dateSaisieField && !dateSaisieField.value) {
+        const now = new Date();
+        const timezoneOffset = now.getTimezoneOffset() * 60000;
+        const localISOTime = new Date(now - timezoneOffset).toISOString().slice(0, 16);
+        dateSaisieField.value = localISOTime;
+    }
+});
+</script>
+{% endblock %}

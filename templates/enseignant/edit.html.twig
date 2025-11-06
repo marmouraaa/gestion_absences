@@ -1,0 +1,317 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ enseignant.prenom }} {{ enseignant.nom }} - Smart Attendance{% endblock %}
+
+{% block stylesheets %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+    .page-container {
+        background: linear-gradient(135deg, #a5b4fc 0%, #93c5fd 50%, #bfdbfe 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .header-section {
+        padding: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .form-section {
+        padding: 40px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 10px;
+        font-size: 1rem;
+    }
+    
+    .form-control {
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        padding: 14px 16px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #fafafa;
+    }
+    
+    .form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        background: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-modern {
+        border-radius: 12px;
+        padding: 14px 30px;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        border: none;
+        position: relative;
+        overflow: hidden;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-modern:hover::before {
+        left: 100%;
+    }
+    
+    .btn-primary-modern {
+        background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        color: white;
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .btn-primary-modern:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(59, 130, 246, 0.6);
+        color: white;
+    }
+    
+    .btn-warning-modern {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: white;
+        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+    }
+    
+    .btn-warning-modern:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.6);
+        color: white;
+    }
+    
+    .btn-secondary-modern {
+        background: linear-gradient(135deg, #6b7280, #9ca3af);
+        color: white;
+        box-shadow: 0 6px 20px rgba(107, 114, 128, 0.4);
+    }
+    
+    .btn-secondary-modern:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(107, 114, 128, 0.6);
+        color: white;
+    }
+    
+    .form-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+        z-index: 10;
+    }
+    
+    .input-with-icon {
+        position: relative;
+    }
+    
+    .input-with-icon .form-control {
+        padding-left: 50px;
+    }
+    
+    .teacher-preview {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .preview-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: white;
+        margin-right: 15px;
+    }
+    
+    .fade-in {
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-container">
+    <div class="glass-card">
+        <!-- Header -->
+        <div class="header-section">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-6 fw-bold text-primary mb-2">
+                        <i class="fas fa-edit me-3"></i>
+                        Modifier l'Enseignant
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Modifiez les informations de {{ enseignant.prenom }} {{ enseignant.nom }}
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{{ path('app_enseignant_index') }}" class="btn btn-secondary-modern btn-modern">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="form-section fade-in">
+            <div class="form-card">
+                <!-- Teacher Preview -->
+                <div class="teacher-preview d-flex align-items-center">
+                    <div class="preview-avatar">
+                        {{ enseignant.prenom|first|upper }}{{ enseignant.nom|first|upper }}
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">{{ enseignant.prenom }} {{ enseignant.nom }}</h5>
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-graduation-cap me-1"></i>
+                            {{ enseignant.specialite }}
+                        </p>
+                    </div>
+                </div>
+
+                {{ form_start(form) }}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form_label(form.nom, 'Nom', {'label_attr': {'class': 'form-label'}}) }}
+                                <div class="input-with-icon">
+                                    <i class="fas fa-user form-icon"></i>
+                                    {{ form_widget(form.nom, {'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': 'Entrez le nom'
+                                    }}) }}
+                                </div>
+                                <div class="form-text text-muted mt-2">
+                                    <small>Le nom de famille de l'enseignant</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ form_label(form.prenom, 'Prénom', {'label_attr': {'class': 'form-label'}}) }}
+                                <div class="input-with-icon">
+                                    <i class="fas fa-signature form-icon"></i>
+                                    {{ form_widget(form.prenom, {'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': 'Entrez le prénom'
+                                    }}) }}
+                                </div>
+                                <div class="form-text text-muted mt-2">
+                                    <small>Le prénom de l'enseignant</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.email, 'Adresse Email', {'label_attr': {'class': 'form-label'}}) }}
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope form-icon"></i>
+                            {{ form_widget(form.email, {'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'exemple@ecole.fr'
+                            }}) }}
+                        </div>
+                        <div class="form-text text-muted mt-2">
+                            <small>L'adresse email professionnelle de l'enseignant</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.specialite, 'Spécialité', {'label_attr': {'class': 'form-label'}}) }}
+                        <div class="input-with-icon">
+                            <i class="fas fa-graduation-cap form-icon"></i>
+                            {{ form_widget(form.specialite, {'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Ex: Mathématiques, Informatique...'
+                            }}) }}
+                        </div>
+                        <div class="form-text text-muted mt-2">
+                            <small>La matière ou domaine de spécialisation</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top">
+                        <div>
+                            <a href="{{ path('app_enseignant_show', {'id': enseignant.id}) }}" 
+                               class="btn btn-secondary-modern btn-modern me-3">
+                                <i class="fas fa-eye me-2"></i>
+                                Voir détails
+                            </a>
+                            <a href="{{ path('app_enseignant_index') }}" class="btn btn-secondary-modern btn-modern">
+                                <i class="fas fa-times me-2"></i>
+                                Annuler
+                            </a>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-primary-modern btn-modern">
+                                <i class="fas fa-save me-2"></i>
+                                Mettre à jour
+                            </button>
+                        </div>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

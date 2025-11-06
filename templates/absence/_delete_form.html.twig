@@ -1,0 +1,8 @@
+<form method="post" action="{{ path('app_absence_delete', {'id': absence.id}) }}" 
+      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette absence ?');"
+      class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ absence.id) }}">
+    <button class="btn btn-danger-custom btn-sm">
+        <i class="fas fa-trash me-1"></i>Supprimer
+    </button>
+</form>

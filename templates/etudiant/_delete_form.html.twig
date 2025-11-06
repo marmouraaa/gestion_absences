@@ -1,0 +1,10 @@
+<form method="post" action="{{ path('app_etudiant_delete', {'id': etudiant.id}) }}" 
+      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?');"
+      class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ etudiant.id) }}">
+    <button type="submit" class="btn btn-modern" 
+            style="background: linear-gradient(135deg, #ef4444, #f87171); color: white; box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);">
+        <i class="fas fa-trash me-2"></i>
+        Supprimer
+    </button>
+</form>

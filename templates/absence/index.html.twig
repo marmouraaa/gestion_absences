@@ -1,0 +1,941 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des Absences - Smart Attendance{% endblock %}
+
+{% block stylesheets %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+    :root {
+        --color-primary: #ef4444;
+        --color-primary-light: #f87171;
+        --color-success: #10b981;
+        --color-success-light: #34d399;
+        --color-warning: #f59e0b;
+        --color-warning-light: #fbbf24;
+        --color-info: #06b6d4;
+        --color-info-light: #22d3ee;
+        --color-blue: #3b82f6;
+        --color-blue-light: #60a5fa;
+        --color-gray: #6b7280;
+        --color-gray-light: #9ca3af;
+        --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.15);
+        --shadow-lg: 0 10px 35px rgba(0, 0, 0, 0.2);
+        --radius-sm: 10px;
+        --radius-md: 15px;
+        --radius-lg: 20px;
+        --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .page-container {
+        background: linear-gradient(135deg, #a5b4fc 0%, #93c5fd 50%, #bfdbfe 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .header-section {
+        padding: 30px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .content-section {
+        padding: 30px;
+    }
+    
+    /* Absence Cards */
+    .absence-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 25px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: var(--transition-base);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .absence-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+        transition: var(--transition-base);
+    }
+    
+    .absence-card[data-statut="present"]::before {
+        background: linear-gradient(135deg, var(--color-success), var(--color-success-light));
+    }
+    
+    .absence-card[data-statut="retard"]::before {
+        background: linear-gradient(135deg, var(--color-warning), var(--color-warning-light));
+    }
+    
+    .absence-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .absence-card:hover::before {
+        height: 6px;
+    }
+    
+    .absence-content {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+    }
+    
+    /* Icons */
+    .absence-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .icon-absent {
+        background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+    }
+    
+    .icon-present {
+        background: linear-gradient(135deg, var(--color-success), var(--color-success-light));
+    }
+    
+    .icon-retard {
+        background: linear-gradient(135deg, var(--color-warning), var(--color-warning-light));
+    }
+    
+    .absence-info {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    /* Badges */
+    .statut-badge {
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+    }
+    
+    .badge-absent {
+        background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+        color: white;
+    }
+    
+    .badge-present {
+        background: linear-gradient(135deg, var(--color-success), var(--color-success-light));
+        color: white;
+    }
+    
+    .badge-retard {
+        background: linear-gradient(135deg, var(--color-warning), var(--color-warning-light));
+        color: white;
+    }
+    
+    .badge-justifie {
+        background: linear-gradient(135deg, var(--color-blue), var(--color-blue-light));
+        color: white;
+    }
+    
+    .badge-non-justifie {
+        background: linear-gradient(135deg, var(--color-gray), var(--color-gray-light));
+        color: white;
+    }
+    
+    /* Buttons */
+    .btn-modern {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 600;
+        transition: var(--transition-base);
+        border: none;
+        position: relative;
+        overflow: hidden;
+        text-decoration: none;
+    }
+    
+    .btn-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-modern:hover::before {
+        left: 100%;
+    }
+    
+    .btn-modern-primary {
+        background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+        color: white;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+    }
+    
+    .btn-modern-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(239, 68, 68, 0.6);
+        color: white;
+    }
+    
+    .btn-modern-secondary {
+        background: linear-gradient(135deg, var(--color-gray), var(--color-gray-light));
+        color: white;
+    }
+    
+    .btn-modern-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+        color: white;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 15px;
+    }
+    
+    .action-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition-base);
+        border: none;
+        color: white;
+        text-decoration: none;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+    
+    .action-btn:hover {
+        transform: scale(1.1);
+        text-decoration: none;
+        color: white;
+    }
+    
+    .action-btn:focus {
+        outline: 3px solid rgba(59, 130, 246, 0.5);
+        outline-offset: 2px;
+    }
+    
+    .btn-view { 
+        background: linear-gradient(135deg, var(--color-info), var(--color-info-light));
+        box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+    }
+    
+    .btn-edit { 
+        background: linear-gradient(135deg, var(--color-warning), var(--color-warning-light));
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+    
+    .btn-delete { 
+        background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+    
+    /* Stats Card */
+    .stats-card {
+        background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+        color: white;
+        border-radius: var(--radius-md);
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+        transition: var(--transition-base);
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+        line-height: 1;
+    }
+    
+    .stats-label {
+        font-size: 0.9rem;
+        opacity: 0.95;
+        font-weight: 500;
+    }
+    
+    /* Search and Filters */
+    .search-box, .filters-container {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .search-box {
+        margin-bottom: 20px;
+    }
+    
+    .filters-container {
+        margin-bottom: 25px;
+    }
+    
+    .form-control, .form-select {
+        border-radius: var(--radius-sm);
+        border: 1px solid #e5e7eb;
+        padding: 10px 15px;
+        transition: var(--transition-base);
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--color-blue);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        outline: none;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: var(--color-gray);
+    }
+    
+    .empty-state i {
+        font-size: 5rem;
+        margin-bottom: 25px;
+        opacity: 0.4;
+        color: var(--color-gray-light);
+    }
+    
+    .empty-state h3 {
+        color: var(--color-gray);
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+    
+    .empty-state p {
+        color: var(--color-gray-light);
+        margin-bottom: 30px;
+    }
+    
+    /* Motif Text */
+    .motif-text {
+        color: var(--color-gray);
+        font-style: italic;
+        margin-top: 8px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+    
+    /* Info Text */
+    .info-item {
+        margin-bottom: 8px;
+        color: #374151;
+        font-size: 0.95rem;
+    }
+    
+    .info-item i {
+        width: 20px;
+        text-align: center;
+        color: var(--color-gray);
+    }
+    
+    /* Animations */
+    .fade-in {
+        animation: fadeInUp 0.6s ease-out backwards;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+    }
+    
+    .pulse {
+        animation: pulse 0.5s ease;
+    }
+    
+    /* Loading State */
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 10px;
+        }
+        
+        .header-section, .content-section {
+            padding: 20px;
+        }
+        
+        .absence-content {
+            flex-direction: column;
+        }
+        
+        .absence-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 1.3rem;
+        }
+        
+        .stats-number {
+            font-size: 2rem;
+        }
+        
+        .action-buttons {
+            flex-wrap: wrap;
+        }
+        
+        .filters-container .row > div {
+            margin-bottom: 10px;
+        }
+    }
+    
+    /* Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+    
+    /* Print Styles */
+    @media print {
+        .page-container {
+            background: white;
+        }
+        
+        .action-buttons,
+        .filters-container,
+        .search-box,
+        .btn-modern {
+            display: none !important;
+        }
+        
+        .absence-card {
+            page-break-inside: avoid;
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-container">
+    <div class="glass-card">
+        <!-- Header -->
+        <header class="header-section">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-6 fw-bold text-primary mb-2">
+                        <i class="fas fa-clipboard-list me-3" aria-hidden="true"></i>
+                        Historique des Absences
+                    </h1>
+                    <p class="text-muted mb-0">Consultez et gérez l'historique complet des absences</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{{ path('app_marquage_absences') }}" class="btn btn-modern btn-modern-primary">
+                        <i class="fas fa-plus-circle me-2" aria-hidden="true"></i>
+                        Marquer Absences
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="content-section">
+            <!-- Statistics -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <div class="stats-card fade-in">
+                        <div class="stats-number" aria-label="Nombre total d'absences">{{ absences|length }}</div>
+                        <div class="stats-label">Absences Total</div>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="search-box fade-in">
+                        <label for="searchInput" class="visually-hidden">Rechercher une absence</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-0">
+                                <i class="fas fa-search text-muted" aria-hidden="true"></i>
+                            </span>
+                            <input type="text" 
+                                   id="searchInput" 
+                                   class="form-control border-0 bg-transparent" 
+                                   placeholder="Rechercher par étudiant, cours, statut..."
+                                   aria-label="Rechercher par étudiant, cours ou statut">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+       
+            <!-- Absences Grid -->
+            <div id="absencesContainer" role="region" aria-live="polite" aria-label="Liste des absences">
+                {% if absences|length > 0 %}
+                    <div class="row">
+                        {% for absence in absences %}
+                        <div class="col-12 mb-4 fade-in" style="animation-delay: {{ (loop.index * 0.05) }}s">
+                            <article class="absence-card" 
+                                     data-statut="{{ absence.statut }}"
+                                     data-justifie="{{ absence.justifiee ? '1' : '0' }}"
+                                     data-date="{{ absence.dateSaisie|date('Y-m-d') }}"
+                                     data-search="{{ (absence.etudiant.prenom ~ ' ' ~ absence.etudiant.nom ~ ' ' ~ absence.sessionCours.cours.intitule ~ ' ' ~ absence.statut)|lower }}"
+                                     aria-label="Absence de {{ absence.etudiant.prenom }} {{ absence.etudiant.nom }}">
+                                <div class="absence-content">
+                                    <div class="absence-icon {% if absence.statut == 'absent' %}icon-absent{% elseif absence.statut == 'present' %}icon-present{% else %}icon-retard{% endif %}"
+                                         aria-hidden="true">
+                                        {% if absence.statut == 'absent' %}
+                                            <i class="fas fa-times"></i>
+                                        {% elseif absence.statut == 'present' %}
+                                            <i class="fas fa-check"></i>
+                                        {% else %}
+                                            <i class="fas fa-clock"></i>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="absence-info">
+                                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-3 gap-3">
+                                            <div>
+                                                <h2 class="h5 fw-bold text-dark mb-2">
+                                                    {{ absence.etudiant.prenom }} {{ absence.etudiant.nom }}
+                                                </h2>
+                                                <p class="info-item mb-1">
+                                                    <i class="fas fa-book me-2" aria-hidden="true"></i>
+                                                    <span>{{ absence.sessionCours.cours.intitule }}</span>
+                                                </p>
+                                                <p class="info-item mb-0">
+                                                    <i class="fas fa-school me-2" aria-hidden="true"></i>
+                                                    <span>{{ absence.etudiant.classe.nom }}</span>
+                                                </p>
+                                            </div>
+                                            
+                                            <div class="text-md-end">
+                                                <div class="d-flex flex-wrap gap-2 mb-2 justify-content-md-end">
+                                                    <span class="statut-badge {% if absence.statut == 'absent' %}badge-absent{% elseif absence.statut == 'present' %}badge-present{% else %}badge-retard{% endif %}"
+                                                          role="status"
+                                                          aria-label="Statut: {{ absence.statut }}">
+                                                        {% if absence.statut == 'absent' %}
+                                                            <span aria-hidden="true">❌</span> Absent
+                                                        {% elseif absence.statut == 'present' %}
+                                                            <span aria-hidden="true">✅</span> Présent
+                                                        {% else %}
+                                                            <span aria-hidden="true">⏰</span> Retard
+                                                        {% endif %}
+                                                    </span>
+                                                    <span class="statut-badge {% if absence.justifiee %}badge-justifie{% else %}badge-non-justifie{% endif %}"
+                                                          role="status"
+                                                          aria-label="{{ absence.justifiee ? 'Justifiée' : 'Non justifiée' }}">
+                                                        {% if absence.justifiee %}
+                                                            <span aria-hidden="true">📄</span> Justifiée
+                                                        {% else %}
+                                                            <span aria-hidden="true">❓</span> Non justifiée
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+                                                <small class="text-muted d-block">
+                                                    <i class="fas fa-calendar me-1" aria-hidden="true"></i>
+                                                    <time datetime="{{ absence.dateSaisie|date('Y-m-d\\TH:i:s') }}">
+                                                        {{ absence.dateSaisie|date('d/m/Y à H:i') }}
+                                                    </time>
+                                                </small>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3 mb-md-0">
+                                                <p class="info-item mb-2">
+                                                    <strong>Session:</strong> 
+                                                    <time datetime="{{ absence.sessionCours.dateSession|date('Y-m-d') }}">
+                                                        {{ absence.sessionCours.dateSession|date('d/m/Y') }}
+                                                    </time>
+                                                    à {{ absence.sessionCours.heureDebut|date('H:i') }}
+                                                </p>
+                                                <p class="info-item mb-0">
+                                                    <strong>Enseignant:</strong> 
+                                                    {{ absence.sessionCours.cours.enseignant.prenom }} {{ absence.sessionCours.cours.enseignant.nom }}
+                                                </p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                {% if absence.motif %}
+                                                <div class="motif-text">
+                                                    <strong>Motif:</strong> {{ absence.motif }}
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <!-- Action Buttons -->
+                                        <nav class="action-buttons" aria-label="Actions pour cette absence">
+                                            <a href="{{ path('app_absence_show', {'id': absence.id}) }}" 
+                                               class="action-btn btn-view" 
+                                               title="Voir les détails"
+                                               aria-label="Voir les détails de l'absence">
+                                                <i class="fas fa-eye" aria-hidden="true"></i>
+                                            </a>
+                                            <a href="{{ path('app_absence_edit', {'id': absence.id}) }}" 
+                                               class="action-btn btn-edit" 
+                                               title="Modifier"
+                                               aria-label="Modifier l'absence">
+                                                <i class="fas fa-edit" aria-hidden="true"></i>
+                                            </a>
+                                            <form method="post" 
+                                                  action="{{ path('app_absence_delete', {'id': absence.id}) }}" 
+                                                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette absence ?');"
+                                                  class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ absence.id) }}">
+                                                <button type="submit" 
+                                                        class="action-btn btn-delete" 
+                                                        title="Supprimer"
+                                                        aria-label="Supprimer l'absence">
+                                                    <i class="fas fa-trash" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state fade-in">
+                        <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                        <h3>Aucune absence enregistrée</h3>
+                        <p>Commencez par marquer des absences via le système de marquage.</p>
+                        <a href="{{ path('app_marquage_absences') }}" class="btn btn-modern btn-modern-primary">
+                            <i class="fas fa-clipboard-check me-2" aria-hidden="true"></i>
+                            Marquer des absences
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(function() {
+    'use strict';
+    
+    // DOM Elements
+    const elements = {
+        searchInput: document.getElementById('searchInput'),
+        statutFilter: document.getElementById('statutFilter'),
+        justificationFilter: document.getElementById('justificationFilter'),
+        dateFilter: document.getElementById('dateFilter'),
+        absenceCards: document.querySelectorAll('.absence-card'),
+        absencesContainer: document.getElementById('absencesContainer')
+    };
+    
+    // Filter absences based on all criteria
+    function filterAbsences() {
+        const searchTerm = elements.searchInput.value.toLowerCase().trim();
+        const statutValue = elements.statutFilter.value;
+        const justificationValue = elements.justificationFilter.value;
+        const dateValue = elements.dateFilter.value;
+        
+        let visibleCount = 0;
+        
+        elements.absenceCards.forEach((card, index) => {
+            const searchData = card.getAttribute('data-search') || '';
+            const statutData = card.getAttribute('data-statut') || '';
+            const justifieData = card.getAttribute('data-justifie') || '';
+            const dateData = card.getAttribute('data-date') || '';
+            
+            const matchesSearch = !searchTerm || searchData.includes(searchTerm);
+            const matchesStatut = !statutValue || statutData === statutValue;
+            const matchesJustification = !justificationValue || justifieData === justificationValue;
+            const matchesDate = !dateValue || dateData === dateValue;
+            
+            const isVisible = matchesSearch && matchesStatut && matchesJustification && matchesDate;
+            
+            const parentElement = card.parentElement;
+            if (isVisible) {
+                parentElement.style.display = 'block';
+                card.classList.add('pulse');
+                setTimeout(() => card.classList.remove('pulse'), 500);
+                visibleCount++;
+            } else {
+                parentElement.style.display = 'none';
+            }
+        });
+        
+        // Update aria-live region for screen readers
+        updateResultsAnnouncement(visibleCount);
+    }
+    
+    // Announce filter results to screen readers
+    function updateResultsAnnouncement(count) {
+        const announcement = count === 0 
+            ? 'Aucune absence trouvée' 
+            : `${count} absence${count > 1 ? 's' : ''} trouvée${count > 1 ? 's' : ''}`;
+        
+        elements.absencesContainer.setAttribute('aria-label', announcement);
+    }
+    
+    // Debounce function for search input
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+    
+    // Reset all filters
+    window.resetFilters = function() {
+        elements.searchInput.value = '';
+        elements.statutFilter.value = '';
+        elements.justificationFilter.value = '';
+        elements.dateFilter.value = '';
+        filterAbsences();
+    };
+    
+    // Event Listeners
+    function initEventListeners() {
+        // Debounced search
+        elements.searchInput.addEventListener('input', debounce(filterAbsences, 300));
+        
+        // Immediate filter on select changes
+        elements.statutFilter.addEventListener('change', filterAbsences);
+        elements.justificationFilter.addEventListener('change', filterAbsences);
+        elements.dateFilter.addEventListener('change', filterAbsences);
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                elements.searchInput.focus();
+            }
+            
+            // Escape to clear search when focused
+            if (e.key === 'Escape' && document.activeElement === elements.searchInput) {
+                elements.searchInput.value = '';
+                filterAbsences();
+            }
+        });
+    }
+    
+    // Intersection Observer for fade-in animations
+    function initScrollAnimations() {
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.fade-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            observer.observe(el);
+        });
+    }
+    
+    // Enhanced card hover effects
+    function initCardHoverEffects() {
+        elements.absenceCards.forEach(card => {
+            let hoverTimeout;
+            
+            card.addEventListener('mouseenter', function() {
+                hoverTimeout = setTimeout(() => {
+                    this.style.transform = 'translateY(-5px)';
+                }, 50);
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                clearTimeout(hoverTimeout);
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    }
+    
+    // Form validation for delete actions
+    function initDeleteConfirmations() {
+        const deleteForms = document.querySelectorAll('form[action*="delete"]');
+        
+        deleteForms.forEach(form => {
+            form.addEventListener('submit', function(e) {
+                const confirmed = confirm(
+                    'Êtes-vous sûr de vouloir supprimer cette absence ?\n\n' +
+                    'Cette action est irréversible.'
+                );
+                
+                if (!confirmed) {
+                    e.preventDefault();
+                }
+            });
+        });
+    }
+    
+    // Save filter preferences to sessionStorage
+    function saveFilterPreferences() {
+        const preferences = {
+            search: elements.searchInput.value,
+            statut: elements.statutFilter.value,
+            justification: elements.justificationFilter.value,
+            date: elements.dateFilter.value
+        };
+        
+        try {
+            sessionStorage.setItem('absenceFilters', JSON.stringify(preferences));
+        } catch (e) {
+            console.warn('Unable to save filter preferences:', e);
+        }
+    }
+    
+    // Load filter preferences from sessionStorage
+    function loadFilterPreferences() {
+        try {
+            const saved = sessionStorage.getItem('absenceFilters');
+            if (saved) {
+                const preferences = JSON.parse(saved);
+                elements.searchInput.value = preferences.search || '';
+                elements.statutFilter.value = preferences.statut || '';
+                elements.justificationFilter.value = preferences.justification || '';
+                elements.dateFilter.value = preferences.date || '';
+                filterAbsences();
+            }
+        } catch (e) {
+            console.warn('Unable to load filter preferences:', e);
+        }
+    }
+    
+    // Auto-save filters on change
+    function initAutoSaveFilters() {
+        [elements.searchInput, elements.statutFilter, 
+         elements.justificationFilter, elements.dateFilter].forEach(element => {
+            element.addEventListener('change', saveFilterPreferences);
+        });
+        
+        elements.searchInput.addEventListener('input', debounce(saveFilterPreferences, 500));
+    }
+    
+    // Export absences data (optional feature)
+    function exportAbsencesToCSV() {
+        const rows = [];
+        const headers = ['Étudiant', 'Cours', 'Classe', 'Statut', 'Justifiée', 'Date', 'Motif'];
+        rows.push(headers.join(','));
+        
+        elements.absenceCards.forEach(card => {
+            if (card.parentElement.style.display !== 'none') {
+                const row = [];
+                // Extract data from card... (implementation would depend on data structure)
+                rows.push(row.join(','));
+            }
+        });
+        
+        const csv = rows.join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `absences_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+    
+    // Add export button functionality if needed
+    window.exportAbsences = exportAbsencesToCSV;
+    
+    // Initialize all features
+    function init() {
+        initEventListeners();
+        initScrollAnimations();
+        initCardHoverEffects();
+        initDeleteConfirmations();
+        loadFilterPreferences();
+        initAutoSaveFilters();
+        
+        console.log('Smart Attendance - Historique des absences initialized');
+    }
+    
+    // Start when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+    
+    // Expose utility functions globally
+    window.SmartAttendance = {
+        filterAbsences,
+        resetFilters: window.resetFilters,
+        exportAbsences: exportAbsencesToCSV
+    };
+})();
+</script>
+{% endblock %}
